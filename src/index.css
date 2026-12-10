@@ -1,0 +1,516 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap");
+
+@import "tailwindcss";
+
+@theme {
+  --color-core-bg: #06121b;
+  --color-core-panel: #0b1c28;
+  --color-core-panel-light: #102735;
+  --color-core-border: #1c3a4a;
+
+  --color-core-cyan: #00d9f5;
+  --color-core-green: #18e6a0;
+  --color-core-amber: #ffb547;
+  --color-core-red: #ff4655;
+  --color-core-purple: #a879ff;
+
+  --font-sans: "Inter", sans-serif;
+  --font-mono: "Space Mono", monospace;
+}
+
+:root {
+  font-family: "Inter", sans-serif;
+  color: #eaf5fa;
+  background: #06121b;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  width: 100%;
+  margin: 0;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  background: #06121b;
+  overflow-x: hidden;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  cursor: pointer;
+}
+
+::selection {
+  background: #00d9f5;
+  color: #06121b;
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #285064;
+  border-radius: 20px;
+}
+
+.glass-panel {
+  background: rgba(11, 28, 40, 0.88);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(55, 111, 137, 0.28);
+}
+
+.core-grid {
+  background-image:
+    linear-gradient(rgba(0, 217, 245, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 217, 245, 0.035) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.core-glow {
+  box-shadow: 0 0 18px rgba(0, 217, 245, 0.12);
+}
+
+.text-glow {
+  text-shadow: 0 0 15px rgba(0, 217, 245, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* PHANTOM CORE - Map markers */
+
+.phantom-drone-marker {
+  position: relative;
+  display: flex;
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.phantom-marker-core {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  width: 24px;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--marker-color);
+  border-radius: 50%;
+  background: #071722;
+  color: var(--marker-color);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--marker-color), transparent 45%);
+  transition: transform 180ms ease;
+}
+
+.phantom-drone-marker:hover .phantom-marker-core {
+  transform: scale(1.2);
+}
+
+.phantom-marker-crosshair {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.phantom-marker-pulse {
+  position: absolute;
+  inset: 2px;
+  border: 1px solid var(--marker-color);
+  border-radius: 50%;
+  opacity: 0.55;
+  animation: phantom-marker-pulse 2s ease-out infinite;
+}
+
+.phantom-marker-label {
+  position: absolute;
+  top: 35px;
+  left: 50%;
+  padding: 3px 5px;
+  transform: translateX(-50%);
+  border: 1px solid #1c3a4a;
+  border-radius: 4px;
+  background: #071722;
+  color: #d5e8f0;
+  font-family: monospace;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+@keyframes phantom-marker-pulse {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.7;
+  }
+
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+.maplibregl-map {
+  font-family: Inter, sans-serif;
+}
+
+.maplibregl-ctrl-group {
+  overflow: hidden;
+  border: 1px solid #1c3a4a !important;
+  border-radius: 8px !important;
+  background: #0b1c28 !important;
+}
+
+.maplibregl-ctrl-group button {
+  background-color: #0b1c28 !important;
+}
+
+.maplibregl-ctrl-group button span {
+  filter: invert(1);
+}
+
+.maplibregl-ctrl-attrib {
+  background: rgba(7, 23, 34, 0.85) !important;
+  color: #94a3b8 !important;
+}
+
+.maplibregl-ctrl-attrib a {
+  color: #00d9f5 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phantom-marker-pulse {
+    animation: none;
+  }
+}
+
+/* PHANTOM CORE - Synthetic camera viewport */
+
+.camera-scene {
+  overflow: hidden;
+  background: #07120f;
+  transform: scale(var(--camera-zoom, 1));
+  transform-origin: center;
+}
+
+.camera-sky {
+  position: absolute;
+  inset: 0 0 38%;
+  background:
+    radial-gradient(
+      circle at 70% 25%,
+      rgba(0, 217, 245, 0.12),
+      transparent 35%
+    ),
+    linear-gradient(180deg, #102d38 0%, #1b4145 55%, #6a735b 100%);
+}
+
+.camera-horizon {
+  position: absolute;
+  top: 52%;
+  left: -10%;
+  width: 120%;
+  height: 25%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #52634c, #273e32);
+  transform: rotate(-4deg);
+}
+
+.camera-terrain {
+  position: absolute;
+  bottom: -12%;
+  left: -10%;
+  width: 120%;
+  height: 52%;
+  border-radius: 48% 52% 0 0;
+  background:
+    linear-gradient(160deg, transparent 20%, rgba(0, 0, 0, 0.2)),
+    repeating-linear-gradient(
+      165deg,
+      transparent 0 25px,
+      rgba(193, 207, 139, 0.08) 26px 27px
+    ),
+    linear-gradient(180deg, #56694a, #263d30);
+  transform: rotate(3deg);
+}
+
+.camera-terrain-back {
+  position: absolute;
+  right: -10%;
+  bottom: 22%;
+  width: 75%;
+  height: 18%;
+  border-radius: 50%;
+  background: #3b5541;
+  filter: blur(2px);
+  transform: rotate(-7deg);
+}
+
+.camera-landmark {
+  position: absolute;
+  bottom: 31%;
+  width: 9%;
+  height: 15%;
+  border: 1px solid rgba(200, 220, 180, 0.2);
+  background: linear-gradient(90deg, #344a3b, #71805b, #344a3b);
+  clip-path: polygon(15% 100%, 15% 35%, 50% 0, 85% 35%, 85% 100%);
+}
+
+.camera-landmark-one {
+  left: 22%;
+  height: 18%;
+}
+
+.camera-landmark-two {
+  left: 48%;
+  width: 7%;
+  height: 12%;
+}
+
+.camera-landmark-three {
+  right: 17%;
+  width: 12%;
+  height: 20%;
+}
+
+.camera-ground-lines {
+  position: absolute;
+  bottom: 4%;
+  left: 10%;
+  width: 80%;
+  height: 30%;
+  border-top: 1px solid rgba(211, 226, 180, 0.15);
+  transform: perspective(100px) rotateX(30deg);
+}
+
+.camera-scanline {
+  position: absolute;
+  top: -20%;
+  left: 0;
+  width: 100%;
+  height: 10%;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba(0, 217, 245, 0.1),
+    transparent
+  );
+  animation: camera-scan 5s linear infinite;
+}
+
+.camera-grid {
+  background-image:
+    linear-gradient(rgba(0, 217, 245, 0.13) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 217, 245, 0.13) 1px, transparent 1px);
+  background-size: 10% 10%;
+}
+
+.camera-mode-eo .camera-scene {
+  filter: saturate(0.85) contrast(1.05);
+}
+
+.camera-mode-ir .camera-scene {
+  filter: sepia(1) saturate(3) hue-rotate(320deg) contrast(1.25);
+}
+
+.camera-mode-night .camera-scene {
+  filter: grayscale(1) sepia(1) hue-rotate(55deg) saturate(2.5) contrast(1.2);
+}
+
+.camera-mode-night .camera-grid {
+  background-image:
+    linear-gradient(rgba(80, 255, 120, 0.15) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(80, 255, 120, 0.15) 1px, transparent 1px);
+}
+
+@keyframes camera-scan {
+  0% {
+    top: -20%;
+  }
+
+  100% {
+    top: 120%;
+  }
+}
+
+.camera-scene {
+  transition: filter 300ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .camera-scanline {
+    animation: none;
+  }
+}
+
+.phantom-drone-marker.is-selected .phantom-marker-core {
+  transform: scale(1.25);
+  box-shadow:
+    0 0 0 5px rgba(0, 217, 245, 0.12),
+    0 0 20px var(--marker-color);
+}
+
+.phantom-drone-marker.is-selected .phantom-marker-label {
+  color: #00d9f5;
+  font-weight: 800;
+}
+
+/* =========================================
+   PHANTOM CORE - FULLSCREEN MAP
+========================================= */
+
+.phantom-map-wrapper:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: #071722;
+}
+
+.phantom-map-wrapper:fullscreen .phantom-map-canvas {
+  width: 100%;
+  height: 100% !important;
+}
+
+/* Safari fullscreen support */
+.phantom-map-wrapper:-webkit-full-screen {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: #071722;
+}
+
+.phantom-map-wrapper:-webkit-full-screen .phantom-map-canvas {
+  width: 100%;
+  height: 100% !important;
+}
+
+/* Ensure MapLibre fills the fullscreen canvas */
+.phantom-map-canvas .maplibregl-map {
+  width: 100%;
+  height: 100%;
+}
+
+/* ============================================
+   PHANTOM CORE - DRONE MAP MARKERS
+============================================ */
+
+.phantom-drone-marker {
+  position: relative;
+  display: flex;
+  width: 42px;
+  height: 42px;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  outline: none;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.phantom-marker-pulse {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--marker-color);
+  border-radius: 50%;
+  opacity: 0.5;
+  animation: phantom-marker-pulse 2s ease-out infinite;
+}
+
+.phantom-marker-core {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  width: 23px;
+  height: 23px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--marker-color);
+  border-radius: 50%;
+  background: #071722;
+  color: var(--marker-color);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--marker-color) 45%, transparent);
+  transition: transform 180ms ease;
+}
+
+.phantom-marker-direction {
+  font-size: 13px;
+  line-height: 1;
+  transform: translateY(-1px);
+}
+
+.phantom-marker-label {
+  position: absolute;
+  top: 37px;
+  left: 50%;
+  padding: 3px 5px;
+  border: 1px solid #1c3a4a;
+  border-radius: 4px;
+  background: #071722;
+  color: #e2e8f0;
+  font-family: monospace;
+  font-size: 8px;
+  font-weight: 700;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.phantom-drone-marker.is-selected .phantom-marker-core {
+  border-width: 2px;
+  box-shadow: 0 0 18px var(--marker-color);
+}
+
+.phantom-drone-marker.is-selected .phantom-marker-label {
+  border-color: var(--marker-color);
+  color: var(--marker-color);
+}
+
+.phantom-drone-marker:focus-visible {
+  outline: 2px solid #00d9f5;
+  outline-offset: 4px;
+  border-radius: 50%;
+}
+
+@keyframes phantom-marker-pulse {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.7;
+  }
+
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phantom-marker-pulse {
+    animation: none;
+  }
+}
