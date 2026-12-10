@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { NavLink } from "react-router";
 import { motion, AnimatePresence } from "motion/react";
-import { ChevronLeft, ChevronRight, Radio } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import {
   navigationItems,
@@ -20,9 +20,18 @@ export default function Sidebar() {
       className="relative z-30 flex h-screen shrink-0 flex-col border-r border-core-border bg-core-panel"
     >
       {/* BRAND */}
-      <div className="flex h-[76px] items-center gap-3 border-b border-core-border px-4">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-core-cyan/30 bg-core-cyan/10 core-glow">
-          <Radio size={23} className="text-core-cyan" />
+      <div
+        className={`flex h-[76px] shrink-0 items-center border-b border-core-border ${
+          collapsed ? "justify-center px-2" : "gap-3 px-4"
+        }`}
+      >
+        {/* PHANTOM CORE LOGO */}
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-core-cyan/30 bg-core-cyan/5 shadow-[0_0_15px_rgba(0,217,245,0.12)]">
+          <img
+            src="/apple-touch-icon.png"
+            alt="PHANTOM CORE Logo"
+            className="h-full w-full object-cover"
+          />
         </div>
 
         <AnimatePresence>
@@ -30,7 +39,8 @@ export default function Sidebar() {
             <motion.div
               initial={{ opacity: 0, x: -8 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0 }}
+              exit={{ opacity: 0, x: -8 }}
+              transition={{ duration: 0.2 }}
               className="min-w-0"
             >
               <h1 className="whitespace-nowrap text-sm font-extrabold tracking-[0.12em]">
@@ -48,7 +58,8 @@ export default function Sidebar() {
       {/* COLLAPSE BUTTON */}
       <button
         onClick={() => setCollapsed(!collapsed)}
-        className="absolute -right-3 top-20 z-40 flex h-6 w-6 items-center justify-center rounded-full border border-core-border bg-core-panel text-slate-400 hover:text-core-cyan"
+        aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+        className="absolute -right-3 top-20 z-40 flex h-6 w-6 items-center justify-center rounded-full border border-core-border bg-core-panel text-slate-400 transition-colors hover:text-core-cyan"
       >
         {collapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
       </button>
@@ -62,7 +73,7 @@ export default function Sidebar() {
         )}
 
         <nav className="space-y-2">
-          {navigationItems.map((item, index) => {
+          {navigationItems.map((item) => {
             const Icon = item.icon;
 
             return (
@@ -132,7 +143,7 @@ export default function Sidebar() {
                   } ${collapsed ? "justify-center" : ""}`
                 }
               >
-                <Icon size={18} />
+                <Icon size={18} className="shrink-0" />
                 {!collapsed && <span className="text-xs">{item.label}</span>}
               </NavLink>
             );
@@ -143,7 +154,9 @@ export default function Sidebar() {
       {/* SYSTEM STATUS */}
       <div className="border-t border-core-border p-3">
         <div
-          className={`rounded-lg border border-core-green/20 bg-core-green/5 p-3 ${collapsed ? "flex justify-center" : ""}`}
+          className={`rounded-lg border border-core-green/20 bg-core-green/5 p-3 ${
+            collapsed ? "flex justify-center" : ""
+          }`}
         >
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-core-green" />
