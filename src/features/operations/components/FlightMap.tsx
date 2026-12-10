@@ -8,6 +8,7 @@ import {
   ScaleControl,
   FullscreenControl,
   type StyleSpecification,
+  type ErrorEvent,
 } from "maplibre-gl";
 
 import {
@@ -31,13 +32,25 @@ import {
   type DroneStatus,
 } from "../../../store/drone.store";
 
+import {
+  CITY_LOCATIONS,
+  DEFAULT_CITY_ID,
+  getCityById,
+} from "../../../config/map.config";
+
+import CitySelector from "./CitySelector";
+
+import FloatingMapWidget from "./FloatingMapWidget";
+
 // ============================================
 // CONFIGURATION
 // ============================================
 
-const MAP_CENTER: [number, number] = [73.8567, 18.5204];
+const DEFAULT_CITY = getCityById(DEFAULT_CITY_ID) ?? CITY_LOCATIONS[0];
 
-const DEFAULT_ZOOM = 12.5;
+const MAP_CENTER: [number, number] = DEFAULT_CITY.coordinates;
+
+const DEFAULT_ZOOM = DEFAULT_CITY.zoom;
 const SELECTED_ZOOM = 14;
 
 type MapLayer = "DEFAULT" | "SATELLITE" | "TERRAIN";
@@ -112,7 +125,6 @@ function createMapStyle(layer: MapLayer): StyleSpecification {
 
   return {
     version: 8,
-
     sources: {
       "base-map": {
         type: "raster",
@@ -121,7 +133,6 @@ function createMapStyle(layer: MapLayer): StyleSpecification {
         attribution: configuration.attribution,
       },
     },
-
     layers: [
       {
         id: "base-map-layer",
@@ -224,7 +235,6 @@ function updateDroneMarker(
   marker.setLngLat(drone.coordinates);
 
   const element = marker.getElement();
-
   const color = getStatusColor(drone.status);
 
   const core = element.querySelector<HTMLElement>(".phantom-marker-core");
@@ -247,9 +257,7 @@ function updateDroneMarker(
   }
 
   element.title = `${drone.name} · ${drone.status}`;
-
   element.setAttribute("aria-label", `Select ${drone.name}`);
-
   element.classList.toggle("is-selected", selected);
 }
 
@@ -295,6 +303,8 @@ export default function FlightMap() {
   const markersRef = useRef<Map<string, Marker>>(new Map());
 
   const dronesRef = useRef<Drone[]>([]);
+
+  const [mapInstance, setMapInstance] = useState<MapLibreMap | null>(null);
 
   const [mapReady, setMapReady] = useState(false);
   const [mapError, setMapError] = useState(false);
@@ -377,7 +387,7 @@ export default function FlightMap() {
 
     mapRef.current = map;
 
-    // Navigation controls.
+    // Navigation controls
     map.addControl(
       new NavigationControl({
         showCompass: true,
@@ -387,7 +397,7 @@ export default function FlightMap() {
       "top-right",
     );
 
-    // Fullscreen control.
+    // Fullscreen control
     map.addControl(
       new FullscreenControl({
         container: mapWrapper ?? undefined,
@@ -395,7 +405,7 @@ export default function FlightMap() {
       "top-right",
     );
 
-    // Distance scale.
+    // Distance scale
     map.addControl(
       new ScaleControl({
         maxWidth: 100,
@@ -413,6 +423,7 @@ export default function FlightMap() {
 
       setMapReady(true);
       setMapError(false);
+      setMapInstance(map);
 
       dronesRef.current.forEach((drone) => {
         if (markersRef.current.has(drone.id)) return;
@@ -436,7 +447,7 @@ export default function FlightMap() {
     // MAP RESOURCE ERRORS
     // ========================================
 
-    const handleMapError = (event: { error?: Error }) => {
+    const handleMapError = (event: ErrorEvent) => {
       if (disposed) return;
 
       console.warn(
@@ -450,19 +461,7 @@ export default function FlightMap() {
         setTileWarning(true);
       }
     };
-
-    map.on("error", (event) => {
-      if (disposed) return;
-
-      console.warn(
-        "MapLibre error:",
-        event.error?.message ?? "An unknown map error occurred",
-      );
-
-      if (!map.isStyleLoaded()) {
-        setMapError(true);
-      }
-    });
+    map.on("error", handleMapError);
 
     // ========================================
     // FULLSCREEN RESIZE
@@ -470,7 +469,9 @@ export default function FlightMap() {
 
     const handleFullscreenChange = () => {
       requestAnimationFrame(() => {
-        if (!disposed) map.resize();
+        if (!disposed) {
+          map.resize();
+        }
       });
     };
 
@@ -481,7 +482,9 @@ export default function FlightMap() {
     // ========================================
 
     const resizeObserver = new ResizeObserver(() => {
-      if (!disposed) map.resize();
+      if (!disposed) {
+        map.resize();
+      }
     });
 
     resizeObserver.observe(container);
@@ -502,18 +505,7 @@ export default function FlightMap() {
       document.removeEventListener("fullscreenchange", handleFullscreenChange);
 
       map.off("load", handleLoad);
-      map.on("error", (event) => {
-        if (disposed) return;
-
-        console.warn(
-          "MapLibre error:",
-          event.error?.message ?? "An unknown map error occurred",
-        );
-
-        if (!map.isStyleLoaded()) {
-          setMapError(true);
-        }
-      });
+      map.off("error", handleMapError);
 
       markersRef.current.forEach((marker) => {
         marker.remove();
@@ -525,6 +517,7 @@ export default function FlightMap() {
 
       mapRef.current = null;
 
+      setMapInstance(null);
       setMapReady(false);
     };
   }, [handleSelectDrone]);
@@ -540,7 +533,7 @@ export default function FlightMap() {
 
     const currentDroneIds = new Set(drones.map((drone) => drone.id));
 
-    // Remove deleted drones.
+    // Remove deleted drones
     markersRef.current.forEach((marker, droneId) => {
       if (!currentDroneIds.has(droneId)) {
         marker.remove();
@@ -548,7 +541,7 @@ export default function FlightMap() {
       }
     });
 
-    // Create or update markers.
+    // Create or update markers
     drones.forEach((drone) => {
       const selected = drone.id === selectedDroneId;
 
@@ -556,7 +549,6 @@ export default function FlightMap() {
 
       if (existingMarker) {
         updateDroneMarker(existingMarker, drone, selected);
-
         return;
       }
 
@@ -695,13 +687,16 @@ export default function FlightMap() {
       </div>
 
       {/* MAP CONTAINER */}
-
-      <div className="phantom-map-wrapper relative">
+      <div className="phantom-map-wrapper relative isolate h-full w-full overflow-hidden">
         <div
           ref={mapContainerRef}
           className="phantom-map-canvas h-[360px] w-full bg-[#071722] sm:h-[460px] lg:h-[520px]"
         />
 
+        {/* FLOATING CITY SELECTOR */}
+        <FloatingMapWidget initialWidth={280}>
+          <CitySelector map={mapInstance} />
+        </FloatingMapWidget>
         {/* MAP LAYER SELECTOR */}
 
         <div className="absolute left-1/2 top-3 z-10 flex -translate-x-1/2 items-center gap-1 rounded-lg border border-core-border bg-[#071722]/95 p-1 shadow-xl backdrop-blur-md">

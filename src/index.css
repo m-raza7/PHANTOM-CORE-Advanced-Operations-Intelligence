@@ -514,3 +514,14 @@ button {
     animation: none;
   }
 }
+
+.phantom-map-wrapper {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.phantom-map-canvas {
+  position: relative;
+  z-index: 0;
+}
