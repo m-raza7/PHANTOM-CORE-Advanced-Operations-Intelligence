@@ -45,7 +45,7 @@ class SimulationEventBus {
 
   private listenerId = 0;
 
-  private dispatching = false;
+  // private dispatching = false;
 
   // ==========================================
   // SUBSCRIBE TO A SPECIFIC EVENT
@@ -130,7 +130,7 @@ class SimulationEventBus {
 
     this.addToHistory(event);
 
-    this.dispatching = true;
+    // this.dispatching = true;
 
     try {
       // Specific event listeners.
@@ -143,7 +143,7 @@ class SimulationEventBus {
 
       this.dispatchListeners(globalListeners, event);
     } finally {
-      this.dispatching = false;
+      // this.dispatching = false;
       this.cleanupListeners();
     }
   }
@@ -373,7 +373,7 @@ class SimulationEventBus {
     this.removeAllListeners();
     this.clearHistory();
     this.listenerId = 0;
-    this.dispatching = false;
+    // this.dispatching = false;
   }
 }
 

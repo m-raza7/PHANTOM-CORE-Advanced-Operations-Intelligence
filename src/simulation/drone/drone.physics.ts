@@ -15,8 +15,8 @@ const MAX_SPEED = 35;
 const MIN_ALTITUDE = 0;
 const MAX_ALTITUDE = 500;
 
-const MIN_HEADING = 0;
-const MAX_HEADING = 360;
+// const MIN_HEADING = 0;
+// const MAX_HEADING = 360;
 
 const POSITION_EPSILON = 0.5;
 

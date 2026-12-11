@@ -1,9 +1,100 @@
+import { lazy, Suspense } from "react";
 import { createBrowserRouter, Navigate } from "react-router";
 
 import AppShell from "../components/layout/AppShell";
 
-// Feature pages
-import OperationsPage from "../features/operations/components/OperationsPage";
+import { Activity, Cpu } from "lucide-react";
+
+// ============================================
+// LAZY FEATURE IMPORTS
+// ============================================
+
+const OperationsPage = lazy(
+  () => import("../features/operations/components/OperationsPage"),
+);
+
+// ============================================
+// PAGE LOADING FALLBACK
+// ============================================
+
+function PageLoadingFallback() {
+  return (
+    <main className="flex min-h-[calc(100vh-80px)] items-center justify-center bg-core-bg p-6">
+      <div className="relative flex w-full max-w-sm flex-col items-center overflow-hidden rounded-2xl border border-core-border bg-core-panel px-8 py-10 shadow-2xl">
+        {/* Background glow */}
+        <div className="pointer-events-none absolute -top-20 h-40 w-40 rounded-full bg-core-cyan/10 blur-3xl" />
+
+        {/* Animated loader */}
+        <div className="relative flex h-20 w-20 items-center justify-center">
+          <div className="absolute inset-0 rounded-full border border-core-cyan/10" />
+
+          <div className="absolute inset-1 rounded-full border-2 border-transparent border-t-core-cyan animate-spin" />
+
+          <div className="absolute inset-3 rounded-full border border-core-cyan/20" />
+
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-core-cyan/10">
+            <Cpu size={21} className="text-core-cyan" />
+          </div>
+        </div>
+
+        {/* Loading information */}
+        <div className="relative mt-6 text-center">
+          <div className="flex items-center justify-center gap-2">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-core-green" />
+
+            <span className="font-mono text-[9px] font-bold tracking-[0.25em] text-core-green">
+              SYSTEM INITIALIZING
+            </span>
+          </div>
+
+          <h2 className="mt-3 text-sm font-bold tracking-[0.15em] text-slate-100">
+            LOADING MODULE
+          </h2>
+
+          <p className="mt-2 text-[10px] leading-relaxed text-slate-500">
+            Preparing operational interface and system resources.
+          </p>
+        </div>
+
+        {/* Loading progress animation */}
+        <div className="relative mt-7 h-1 w-full overflow-hidden rounded-full bg-core-border">
+          <div className="h-full w-1/3 animate-[loading_1.4s_ease-in-out_infinite] rounded-full bg-core-cyan shadow-[0_0_12px_rgba(0,217,245,0.7)]" />
+        </div>
+
+        {/* System status */}
+        <div className="mt-5 flex w-full items-center justify-between border-t border-core-border pt-4">
+          <div className="flex items-center gap-1.5">
+            <Activity size={11} className="text-core-cyan" />
+
+            <span className="font-mono text-[8px] tracking-wider text-slate-500">
+              PHANTOM CORE
+            </span>
+          </div>
+
+          <span className="font-mono text-[8px] tracking-wider text-slate-600">
+            PLEASE WAIT
+          </span>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+// ============================================
+// ROUTE SUSPENSE WRAPPER
+// ============================================
+
+interface LazyPageProps {
+  children: React.ReactNode;
+}
+
+function LazyPage({ children }: LazyPageProps) {
+  return <Suspense fallback={<PageLoadingFallback />}>{children}</Suspense>;
+}
+
+// ============================================
+// PLACEHOLDER PAGE
+// ============================================
 
 interface PlaceholderPageProps {
   title: string;
@@ -81,6 +172,10 @@ function PlaceholderPage({ title, description, module }: PlaceholderPageProps) {
   );
 }
 
+// ============================================
+// APPLICATION ROUTER
+// ============================================
+
 export const router = createBrowserRouter([
   {
     path: "/",
@@ -96,7 +191,11 @@ export const router = createBrowserRouter([
       // Operations center
       {
         path: "operations",
-        element: <OperationsPage />,
+        element: (
+          <LazyPage>
+            <OperationsPage />
+          </LazyPage>
+        ),
       },
 
       // Mission planner

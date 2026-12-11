@@ -284,7 +284,7 @@ class SimulationEngine {
 
   private eventCounter = 0;
 
-  private lastTelemetrySampleTick = -1;
+  // private lastTelemetrySampleTick = -1;
 
   private unsubscribeClockTick: (() => void) | null = null;
 
@@ -503,7 +503,7 @@ class SimulationEngine {
 
     telemetryHistory.clear();
 
-    this.lastTelemetrySampleTick = -1;
+    // this.lastTelemetrySampleTick = -1;
 
     this.mapContext = {
       ...DEFAULT_MAP_CONTEXT,

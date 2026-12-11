@@ -14,7 +14,7 @@ import {
   Radio,
   Satellite,
   ShieldCheck,
-  Thermometer,
+  // Thermometer,
   Timer,
   Waves,
   Zap,

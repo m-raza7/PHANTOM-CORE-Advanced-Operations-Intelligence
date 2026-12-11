@@ -525,3 +525,13 @@ button {
   position: relative;
   z-index: 0;
 }
+
+@keyframes loading {
+  0% {
+    transform: translateX(-120%);
+  }
+
+  100% {
+    transform: translateX(320%);
+  }
+}
